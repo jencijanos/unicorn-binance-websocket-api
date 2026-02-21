@@ -2293,8 +2293,14 @@ class BinanceWebSocketApiApiSpot(object):
                 return False
 
         request_id = self._manager.get_new_uuid_id() if request_id is None else request_id
-        method = "userDataStream.start"
-        params = {"apiKey": self._manager.stream_list[stream_id]['api_key']}
+                           
+        # https://developers.binance.com/docs/binance-spot-api-docs/websocket-api/user-data-stream-requests#user-data-signature
+        method = "userDataStream.subscribe.signature" #"userDataStream.start"
+        params = {"apiKey": self._manager.stream_list[stream_id]['api_key'],
+                  "timestamp": self._manager.get_timestamp(),
+                  }
+        api_secret = self._manager.stream_list[stream_id]['api_secret']
+        params["signature"] = self._manager.generate_signature(api_secret=api_secret, data=params)
 
         payload = {"id": request_id,
                    "method": method,
